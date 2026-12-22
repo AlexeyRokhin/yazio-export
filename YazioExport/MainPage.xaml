@@ -1,0 +1,89 @@
+﻿<ContentPage x:Class="YazioExport.MainPage">
+
+    <!-- Кнопка настроек в верхней панели -->
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Настройки"
+                     Order="Primary"
+                     Priority="0"
+                     Clicked="OnOpenSettingsClicked" />
+    </ContentPage.ToolbarItems>
+
+    <VerticalStackLayout Padding="20" Spacing="20" VerticalOptions="Center">
+
+        <!-- Карточка статуса подключения -->
+        <Border StrokeShape="RoundRectangle 12"
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light=#F5F5F7, Dark=#1E1E1E}"
+                StrokeThickness="0">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Статус синхронизации"
+                       FontSize="16"
+                       FontAttributes="Bold" />
+
+                <Label x:Name="AccountStatusLabel"
+                       Text="Аккаунт не настроен"
+                       FontSize="14"
+                       TextColor="Gray" />
+
+                <Label x:Name="LastSyncLabel"
+                       Text="Последняя выгрузка: не выполнялась"
+                       FontSize="13"
+                       TextColor="Gray" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Кнопка быстрой выгрузки -->
+        <Button x:Name="QuickSyncButton"
+                Text="Выгрузить за сегодня"
+                Clicked="OnQuickSyncClicked" />
+
+        <!-- Блок ручной выгрузки за выбранный период -->
+        <Border StrokeShape="RoundRectangle 12"
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light=#F5F5F7, Dark=#1E1E1E}"
+                StrokeThickness="0">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Выгрузка за период"
+                       FontSize="16"
+                       FontAttributes="Bold" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="С даты" FontSize="12" TextColor="Gray" />
+                        <DatePicker x:Name="FromDatePicker" Format="dd.MM.yyyy" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="По дату" FontSize="12" TextColor="Gray" />
+                        <DatePicker x:Name="ToDatePicker" Format="dd.MM.yyyy" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Button x:Name="RangeSyncButton"
+                        Text="Выгрузить выбранный период"
+                        Clicked="OnRangeSyncClicked" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Кнопка перехода в настройки (на случай, если профиль ещё не заполнен) -->
+        <Button x:Name="ConfigureButton"
+                Text="Открыть настройки"
+                Clicked="OnOpenSettingsClicked"
+                BackgroundColor="Transparent"
+                TextColor="{AppThemeBinding Light=#512BD4, Dark=#AC99EA}"
+                BorderColor="{AppThemeBinding Light=#512BD4, Dark=#AC99EA}"
+                BorderWidth="1" />
+
+        <ActivityIndicator x:Name="SyncIndicator"
+                           IsVisible="False"
+                           IsRunning="False"
+                           HorizontalOptions="Center" />
+
+        <Label x:Name="ResultLabel"
+               FontSize="14"
+               HorizontalTextAlignment="Center"
+               IsVisible="False" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

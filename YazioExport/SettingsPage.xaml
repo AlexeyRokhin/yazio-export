@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="YazioExport.SettingsPage">
+    <ContentPage.Content>
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16">
+
+                <!-- Блок Yazio -->
+                <Label Text="Аккаунт Yazio"
+                   FontSize="18"
+                   FontAttributes="Bold" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Email (логин)" FontSize="13" TextColor="Gray" />
+                    <Entry x:Name="EmailEntry"
+                       Placeholder="user@example.com"
+                       Keyboard="Email"
+                       ClearButtonVisibility="WhileEditing" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Пароль" FontSize="13" TextColor="Gray" />
+                    <Entry x:Name="PasswordEntry"
+                       Placeholder="••••••••"
+                       IsPassword="True" />
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" Margin="0,4" />
+
+                <!-- Блок Google Таблицы -->
+                <Label Text="Google Таблица"
+                   FontSize="18"
+                   FontAttributes="Bold" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="URL веб-приложения Google Apps Script" FontSize="13" TextColor="Gray" />
+                    <Entry x:Name="SheetUrlEntry"
+                       Placeholder="https://google.com"
+                       Keyboard="Url"
+                       ClearButtonVisibility="WhileEditing" />
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" Margin="0,4" />
+
+                <!-- Блок расписания -->
+                <Label Text="Автовыгрузка в фоне"
+                       FontSize="18"
+                       FontAttributes="Bold" />
+
+                <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                    <Label Text="Включить автосинхронизацию"
+                           FontSize="15"
+                           VerticalOptions="Center" />
+                    <Switch x:Name="AutoSyncSwitch"
+                            Grid.Column="1"
+                            Toggled="OnAutoSyncToggled" />
+                </Grid>
+
+                <VerticalStackLayout x:Name="IntervalContainer" Spacing="4" IsVisible="False">
+                    <Label Text="Интервал проверки" FontSize="13" TextColor="Gray" />
+                    <Picker x:Name="IntervalPicker" SelectedIndex="1">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>Каждые 2 часа</x:String>
+                                <x:String>Каждые 6 часов</x:String>
+                                <x:String>Каждые 12 часов</x:String>
+                                <x:String>Раз в сутки (24 часа)</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </VerticalStackLayout>
+
+                <!-- Кнопки действий -->
+                <Button x:Name="SaveAndTestButton"
+                    Text="Сохранить и проверить вход"
+                    Clicked="OnSaveAndTestClicked"
+                    Margin="0,12,0,0" />
+
+                <Button x:Name="SyncNowButton"
+                    Text="Выгрузить данные за сегодня"
+                    Clicked="OnSyncNowClicked"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light=#512BD4, Dark=#AC99EA}"
+                    BorderColor="{AppThemeBinding Light=#512BD4, Dark=#AC99EA}"
+                    BorderWidth="1" />
+
+                <!-- Индикатор загрузки и статус -->
+                <ActivityIndicator x:Name="LoadingIndicator"
+                               IsRunning="False"
+                               IsVisible="False"
+                               HorizontalOptions="Center" />
+
+                <Label x:Name="StatusLabel"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="False" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <defs>
+    <!-- Вырезаем сетку таблицы и контур вокруг стрелок синхронизации прямо из силуэта яблока -->
+    <mask id="appleCutout">
+      <rect width="456" height="456" fill="white" />
+      
+      <!-- Сетка таблицы (2 вертикальные и 2 горизонтальные линии) -->
+      <rect x="206" y="192" width="11" height="122" rx="4" fill="black" />
+      <rect x="252" y="192" width="11" height="85" rx="4" fill="black" />
+      <rect x="172" y="226" width="116" height="11" rx="4" fill="black" />
+      <rect x="172" y="264" width="85" height="11" rx="4" fill="black" />
+      
+      <!-- Защитный отступ под круглые стрелки синхронизации в правом нижнем углу -->
+      <circle cx="282" cy="286" r="46" fill="black" />
+    </mask>
+  </defs>
+
+  <!-- Черенок и листок -->
+  <path d="M225 148 C221 131, 211 118, 200 111" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" />
+  <path d="M227 137 C234 109, 261 95, 286 99 C283 125, 262 142, 227 137 Z" fill="#FFFFFF" />
+
+  <!-- Силуэт яблока с прорезями сетки -->
+  <path mask="url(#appleCutout)" fill="#FFFFFF"
+        d="M228 158
+           C207 158, 196 147, 174 147
+           C142 147, 122 174, 122 214
+           C122 268, 156 326, 192 326
+           C209 326, 217 317, 228 317
+           C239 317, 247 326, 264 326
+           C296 326, 328 276, 333 224
+           C335 180, 314 147, 282 147
+           C260 147, 249 158, 228 158 Z" />
+
+  <!-- Верхняя стрелка синхронизации -->
+  <path d="M254 274 A 30 30 0 0 1 305 266" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" />
+  <polygon points="315,253 313,277 293,266" fill="#FFFFFF" />
+
+  <!-- Нижняя стрелка синхронизации -->
+  <path d="M310 298 A 30 30 0 0 1 259 306" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" />
+  <polygon points="249,319 251,295 271,306" fill="#FFFFFF" />
+</svg>
