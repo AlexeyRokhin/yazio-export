@@ -29,20 +29,50 @@
 
                 <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" Margin="0,4" />
 
-                <!-- Блок Google Таблицы -->
-                <Label Text="Google Таблица"
+                <!-- 2. Блок Google Диска и Таблиц -->
+                <Label Text="Google Диск и Таблицы"
                    FontSize="18"
                    FontAttributes="Bold" />
 
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="Статус Google-аккаунта" FontSize="13" TextColor="Gray" />
+                        <Label x:Name="GoogleStatusLabel"
+                           Text="Не подключён"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="Crimson" />
+                    </VerticalStackLayout>
+
+                    <Button x:Name="GoogleAuthButton"
+                        Grid.Column="1"
+                        Text="Войти в Google"
+                        Clicked="OnGoogleAuthClicked" />
+                </Grid>
+
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="URL веб-приложения Google Apps Script" FontSize="13" TextColor="Gray" />
-                    <Entry x:Name="SheetUrlEntry"
-                       Placeholder="https://google.com"
-                       Keyboard="Url"
+                    <Label Text="Папка на Google Диске" FontSize="13" TextColor="Gray" />
+                    <Entry x:Name="FolderPathEntry"
+                       Placeholder="Yazio/Nutrition"
+                       ClearButtonVisibility="WhileEditing" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Маска имени файла (например: Yazio_{0:yyyy})" FontSize="13" TextColor="Gray" />
+                    <Entry x:Name="FileNameFormatEntry"
+                       Placeholder="Yazio_{0:yyyy}"
+                       ClearButtonVisibility="WhileEditing" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Маска имени листа (например: {0:yyyy-MM})" FontSize="13" TextColor="Gray" />
+                    <Entry x:Name="SheetNameFormatEntry"
+                       Placeholder="{}{0:yyyy-MM}"
                        ClearButtonVisibility="WhileEditing" />
                 </VerticalStackLayout>
 
                 <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" Margin="0,4" />
+
 
                 <!-- Блок расписания -->
                 <Label Text="Автовыгрузка в фоне"

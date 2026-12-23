@@ -7,35 +7,52 @@ namespace YazioExport;
 
 public partial class MainPage : ContentPage
 {
-    private readonly ISyncService _syncService;
+    private readonly ISyncManager _syncManager;
 
-    public MainPage(ISyncService syncService)
+    public MainPage(ISyncManager syncManager)
     {
-        _syncService = syncService;
+        _syncManager = syncManager;
         InitializeComponent();
         FromDatePicker.Date = DateTime.Today.AddDays(-6); // по умолчанию — последние 7 дней
         ToDatePicker.Date = DateTime.Today;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        RefreshStatus();
+        await RefreshStatusAsync();
     }
 
-    private void RefreshStatus()
+    private async Task RefreshStatusAsync()
     {
         var email = Preferences.Default.Get("yazio_email", string.Empty);
-        var sheetUrl = Preferences.Default.Get("google_sheet_webhook_url", string.Empty);
+        var folder = Preferences.Default.Get("google_drive_folder", "Yazio/Nutrition");
         var lastSync = Preferences.Default.Get("last_sync_time", string.Empty);
 
-        var isConfigured = !string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(sheetUrl);
+        string? googleRefresh = null;
+        try
+        {
+            googleRefresh = await SecureStorage.Default.GetAsync("google_refresh_token");
+        }
+        catch
+        {
+            // Игнорируем ошибку доступа к хранилищу на неподдерживаемых эмуляторах
+        }
+
+        var isYazioOk = !string.IsNullOrWhiteSpace(email);
+        var isGoogleOk = !string.IsNullOrEmpty(googleRefresh);
+        var isConfigured = isYazioOk && isGoogleOk;
 
         AccountStatusLabel.Text = isConfigured
-            ? $"Аккаунт: {email}"
-            : "Аккаунт или таблица не настроены";
+            ? $"Yazio: {email} • Папка: {folder}"
+            : !isYazioOk && !isGoogleOk
+                ? "Настройте аккаунты Yazio и Google"
+                : !isYazioOk
+                    ? "Не настроен аккаунт Yazio"
+                    : "Не подключён Google-аккаунт";
 
         QuickSyncButton.IsEnabled = isConfigured;
+        RangeSyncButton.IsEnabled = isConfigured;
         ConfigureButton.IsVisible = !isConfigured;
 
         if (!string.IsNullOrWhiteSpace(lastSync))
@@ -53,19 +70,12 @@ public partial class MainPage : ContentPage
         try
         {
             var today = DateOnly.FromDateTime(DateTime.Today);
-            var rows = await _syncService.Sync(today);
+            var rows = await _syncManager.SyncSingleDateAsync(today);
 
-            if (rows.Count == 0)
-            {
-                ShowResult($"За {today:dd.MM.yyyy} записей пока нет.", isError: false);
-                return;
-            }
-
-            var nowStr = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
-            Preferences.Default.Set("last_sync_time", nowStr);
-            LastSyncLabel.Text = $"Последняя выгрузка: {nowStr}";
-
-            ShowResult($"Выгружено записей: {rows.Count}", isError: false);
+            UpdateLastSyncLabel();
+            ShowResult(rows.Count > 0
+                ? $"Выгружено записей за сегодня: {rows.Count}"
+                : $"За {today:dd.MM.yyyy} в Yazio пока нет записей.", isError: false);
         }
         catch (Exception ex)
         {
@@ -92,11 +102,11 @@ public partial class MainPage : ContentPage
         try
         {
             var progress = new Progress<string>(status => ShowResult(status, isError: false));
-            var count = await _syncService.SyncDateRangeAsync(from, to, progress);
+            var rows = await _syncManager.SyncDateRangeAsync(from, to, progress);
 
             LastSyncLabel.Text = $"Последняя выгрузка: {Preferences.Default.Get("last_sync_time", "")}";
-            ShowResult(count > 0
-                ? $"Готово! Выгружено записей: {count}"
+            ShowResult(rows.Count > 0
+                ? $"Готово! Выгружено записей: {rows.Count}"
                 : "За выбранный период записей в Yazio не найдено.", isError: false);
         }
         catch (Exception ex)
@@ -109,7 +119,12 @@ public partial class MainPage : ContentPage
         }
     }
 
-    
+    private void UpdateLastSyncLabel()
+    {
+        var lastSync = Preferences.Default.Get("last_sync_time", string.Empty);
+        if (!string.IsNullOrWhiteSpace(lastSync))
+            LastSyncLabel.Text = $"Последняя выгрузка: {lastSync}";
+    }
 
     private void SetBusy(bool busy)
     {

@@ -103,7 +103,7 @@ internal sealed class YazioService : IYazioService
 
                 rows.Add(new DiaryExportRow(
                     Date: dateStr,
-                    Meal: MapMealName(item.Daytime),
+                    Meal: item.Daytime,
                     Name: product?.Name ?? $"Product #{item.ProductId}",
                     Grams: Math.Round(item.Amount, 1),
                     Kcal: Math.Round((n?.EnergyPerGram ?? 0) * item.Amount, 1),
@@ -122,7 +122,7 @@ internal sealed class YazioService : IYazioService
                 var n = simple.Nutrients;
                 rows.Add(new DiaryExportRow(
                     Date: dateStr,
-                    Meal: MapMealName(simple.Daytime),
+                    Meal: simple.Daytime,
                     Name: simple.Name,
                     Grams: 0,
                     Kcal: Math.Round(n?.EnergyPerGram ?? 0, 1),
@@ -142,7 +142,7 @@ internal sealed class YazioService : IYazioService
 
                 rows.Add(new DiaryExportRow(
                     Date: dateStr,
-                    Meal: MapMealName(portion.Daytime),
+                    Meal: portion.Daytime,
                     Name: recipe?.Name ?? $"Recipe #{portion.RecipeId}",
                     Grams: Math.Round(portion.PortionCount, 1),
                     Kcal: Math.Round((n?.EnergyPerGram ?? 0) * portion.PortionCount, 1),
@@ -187,15 +187,6 @@ internal sealed class YazioService : IYazioService
 
     private void ApplyBearerToken(string accessToken) =>
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-
-    private static string MapMealName(string daytime) => daytime switch
-    {
-        "breakfast" => "Завтрак",
-        "lunch" => "Обед",
-        "dinner" => "Ужин",
-        "snack" => "Перекус",
-        _ => daytime
-    };
 
     private async Task LoadCacheAsync()
     {
