@@ -9,21 +9,20 @@ namespace YazioExport.Platforms.Android;
 internal class GoogleAuthService : IGoogleAuthService
 {
     // Подставьте ваш Client ID для Android из Google Cloud Console
-    private const string ClientId = Constants.ClientId + ".apps.googleusercontent.com";
-    private const string RedirectUri = $"com.googleusercontent.apps.{Constants.ClientId}:/oauth2redirect";
+    private const string RedirectUri = $"{Constants.NamespacedFullClientId}:/oauth2redirect";
     private const string GoogleAccountsHost = "accounts.google.com";
     private const string GoogleOAuthHost = "oauth2.googleapis.com";
     private const string GoogleApisHost = "www.googleapis.com";
+    private const string AuthEndpoint = $"https://{GoogleAccountsHost}/o/oauth2/v2/auth";
+    private const string TokenEndpoint = $"https://{GoogleOAuthHost}/token";
+    private const string RevokeEndpoint = $"https://{GoogleOAuthHost}/revoke";
+
+    private const string Scope = $"https://{GoogleApisHost}/auth/drive.file";
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
-    private static readonly string AuthEndpoint = $"https://{GoogleAccountsHost}/o/oauth2/v2/auth";
-    private static readonly string TokenEndpoint = $"https://{GoogleOAuthHost}/token";
-
-    private static readonly string Scope =
-        $"https://{GoogleApisHost}/auth/spreadsheets " +
-        $"https://{GoogleApisHost}/auth/drive.file";
 
     private readonly HttpClient _http = new();
 
@@ -57,7 +56,7 @@ internal class GoogleAuthService : IGoogleAuthService
         var codeChallenge = GenerateCodeChallenge(codeVerifier);
 
         var authUrl = $"{AuthEndpoint}" +
-                         $"?client_id={Uri.EscapeDataString(ClientId)}" +
+                         $"?client_id={Uri.EscapeDataString(Constants.FullClientId)}" +
                          $"&redirect_uri={Uri.EscapeDataString(RedirectUri)}" +
                          $"&response_type=code" +
                          $"&scope={Uri.EscapeDataString(Scope)}" +
@@ -75,7 +74,7 @@ internal class GoogleAuthService : IGoogleAuthService
 
         var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["client_id"] = ClientId,
+            ["client_id"] = Constants.FullClientId,
             ["code"] = authCode,
             ["code_verifier"] = codeVerifier,
             ["grant_type"] = "authorization_code",
@@ -92,11 +91,42 @@ internal class GoogleAuthService : IGoogleAuthService
         return token.AccessToken;
     }
 
+    public async Task SignOutAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            // Предпочтительно отзывать refresh_token — это автоматически аннулирует и связанный access_token
+            var tokenToRevoke = await SecureStorage.Default.GetAsync("google_refresh_token")
+                ?? await SecureStorage.Default.GetAsync("google_access_token");
+
+            if (!string.IsNullOrEmpty(tokenToRevoke))
+            {
+                var form = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["token"] = tokenToRevoke
+                });
+
+                // Игнорируем ошибку сети при отзыве, чтобы локальный выход сработал даже офлайн
+                using var _ = await _http.PostAsync(RevokeEndpoint, form, ct);
+            }
+        }
+        catch
+        {
+            // Локальная очистка выполнится в любом случае
+        }
+        finally
+        {
+            SecureStorage.Default.Remove("google_access_token");
+            SecureStorage.Default.Remove("google_refresh_token");
+            SecureStorage.Default.Remove("google_token_expires_at");
+        }
+    }
+
     private async Task<string?> RefreshAccessTokenAsync(string refreshToken, CancellationToken ct)
     {
         var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["client_id"] = ClientId,
+            ["client_id"] = Constants.FullClientId,
             ["refresh_token"] = refreshToken,
             ["grant_type"] = "refresh_token"
         });

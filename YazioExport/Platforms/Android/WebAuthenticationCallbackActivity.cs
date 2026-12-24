@@ -9,7 +9,7 @@ namespace YazioExport.Platforms.Android;
 [IntentFilter(
     [Intent.ActionView],
     Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
-    DataScheme = $"com.googleusercontent.apps.{Constants.ClientId}"
+    DataScheme = Constants.NamespacedFullClientId
 )]
 public class WebAuthenticationCallbackActivity : Microsoft.Maui.Authentication.WebAuthenticatorCallbackActivity
 {

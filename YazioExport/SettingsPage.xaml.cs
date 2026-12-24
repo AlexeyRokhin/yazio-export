@@ -72,7 +72,8 @@ public partial class SettingsPage : ContentPage
         _isGoogleConnected = isConnected;
         GoogleStatusLabel.Text = isConnected ? "Подключён" : "Не подключён";
         GoogleStatusLabel.TextColor = isConnected ? Colors.SeaGreen : Colors.Crimson;
-        GoogleAuthButton.Text = isConnected ? "Сменить аккаунт" : "Войти в Google";
+        GoogleAuthButton.Text = isConnected ? "Сменить" : "Войти в Google";
+        GoogleSignOutButton.IsVisible = isConnected;
     }
 
     private async void OnGoogleAuthClicked(object? sender, EventArgs e)
@@ -92,6 +93,24 @@ public partial class SettingsPage : ContentPage
         catch (Exception ex)
         {
             ShowStatus($"Ошибка авторизации Google: {ex.Message}", isError: true);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    private async void OnGoogleSignOutClicked(object? sender, EventArgs e)
+    {
+        var confirm = await DisplayAlertAsync("Выход из Google", "Отключить Google-аккаунт от приложения?", "Выйти", "Отмена");
+        if (!confirm) return;
+
+        SetBusy(true);
+        try
+        {
+            await _googleAuthService.SignOutAsync();
+            UpdateGoogleUiState(false);
+            ShowStatus("Вы вышли из Google-аккаунта.", isError: false);
         }
         finally
         {

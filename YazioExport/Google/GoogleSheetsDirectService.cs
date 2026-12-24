@@ -94,7 +94,7 @@ internal sealed class GoogleSheetsDirectService(IGoogleAuthService authService) 
 
             var keptRows = currentRows
                 .Where(r => r.Count > 0 && !targetDates.Contains(r[0]?.ToString() ?? string.Empty))
-                .Select(r => r.Select(cell => (object)(cell?.ToString() ?? string.Empty)).ToList())
+                .Select(r => r.Select(object (cell) => cell?.ToString() ?? string.Empty).ToList())
                 .ToList();
 
             foreach (var r in groupRows)

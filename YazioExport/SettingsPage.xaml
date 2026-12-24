@@ -44,10 +44,21 @@
                            TextColor="Crimson" />
                     </VerticalStackLayout>
 
-                    <Button x:Name="GoogleAuthButton"
+                    <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                        <Button x:Name="GoogleAuthButton"
                         Grid.Column="1"
                         Text="Войти в Google"
                         Clicked="OnGoogleAuthClicked" />
+                        
+                        <Button x:Name="GoogleSignOutButton"
+                                Text="Выйти"
+                                IsVisible="False"
+                                Clicked="OnGoogleSignOutClicked"
+                                BackgroundColor="Transparent"
+                                TextColor="Crimson"
+                                BorderColor="Crimson"
+                                BorderWidth="1" />
+                    </HorizontalStackLayout>
                 </Grid>
 
                 <VerticalStackLayout Spacing="4">

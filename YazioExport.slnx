@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="YazioExport/YazioExport.csproj" />
+  <Project Path="YazioExport/YazioExport.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
 </Solution>
