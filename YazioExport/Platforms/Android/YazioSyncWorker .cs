@@ -17,20 +17,20 @@ internal sealed class YazioSyncWorker : Worker
     {
         try
         {
-            //var services = IPlatformApplication.Current?.Services
-            //               ?? throw new InvalidOperationException("DI container unavailable.");
+            var services = IPlatformApplication.Current?.Services
+                           ?? throw new InvalidOperationException("DI container unavailable.");
 
-            //var syncManager = services.GetRequiredService<ISyncManager>();
+            var syncManager = services.GetRequiredService<ISyncManager>();
 
-            //var today = DateOnly.FromDateTime(DateTime.Today);
-            //var yesterday = today.AddDays(-1);
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var yesterday = today.AddDays(-1);
 
-            //// Синхронизируем вчерашний и сегодняшний день
-            //Task.Run(async () =>
-            //{
-            //    await syncManager.SyncSingleDateAsync(yesterday, CancellationToken.None);
-            //    await syncManager.SyncSingleDateAsync(today, CancellationToken.None);
-            //}).GetAwaiter().GetResult();
+            // Синхронизируем вчерашний и сегодняшний день
+            Task.Run(async () =>
+            {
+                await syncManager.SyncSingleDateAsync(yesterday, CancellationToken.None);
+                await syncManager.SyncSingleDateAsync(today, CancellationToken.None);
+            }).GetAwaiter().GetResult();
 
             return Result.InvokeSuccess()!;
         }
