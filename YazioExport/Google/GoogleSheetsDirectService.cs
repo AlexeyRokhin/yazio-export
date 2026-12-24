@@ -18,8 +18,8 @@ internal sealed class GoogleSheetsDirectService(IGoogleAuthService authService) 
     private readonly HttpClient _http = new();
     private readonly IGoogleAuthService _authService = authService;
 
-    private static readonly string[] Headers =
-        ["Date", "Meal", "Name", "Grams", "Calories", "Proteins", "Fats", "Carbohydrates"];
+    private static readonly string[][] Headers =
+        [["Date", "Meal", "Name", "Grams", "Calories", "Proteins", "Fats", "Carbohydrates"]];
 
     private static readonly char[] NameInvalidChars = NameInvalidChars = ['*', '?', ':', '/', '\\', '[', ']'];
 
@@ -71,7 +71,7 @@ internal sealed class GoogleSheetsDirectService(IGoogleAuthService authService) 
                 if (isNewFile)
                 {
                     await RenameFirstSheetAndFreezeHeaderAsync(spreadsheetId, sheetName, ct);
-                    await WriteValuesAsync(spreadsheetId, $"{EscapeSheetName(sheetName)}!A1:H1", [Headers], ct);
+                    await WriteValuesAsync(spreadsheetId, $"{EscapeSheetName(sheetName)}!A1:H1", Headers, ct);
                     fileSheetsCache[spreadsheetId] = [sheetName];
                 }
                 else
@@ -84,7 +84,7 @@ internal sealed class GoogleSheetsDirectService(IGoogleAuthService authService) 
             if (!existingSheets.Contains(sheetName))
             {
                 await CreateSheetAtFirstPositionAsync(spreadsheetId, sheetName, ct);
-                await WriteValuesAsync(spreadsheetId, $"{EscapeSheetName(sheetName)}!A1:H1", [Headers], ct);
+                await WriteValuesAsync(spreadsheetId, $"{EscapeSheetName(sheetName)}!A1:H1", Headers, ct);
                 existingSheets.Add(sheetName);
             }
 
